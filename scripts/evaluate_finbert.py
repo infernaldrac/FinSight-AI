@@ -42,8 +42,18 @@ def evaluate(per_class=20):
     predictions = model([t for t, _ in sample], batch_size=16)
     matrix = Counter((gold, pred["label"].lower()) for (_, gold), pred in zip(sample, predictions))
     correct = sum(n for (gold, pred), n in matrix.items() if gold == pred)
+    per_class_metrics = {}
+    for label in ("positive", "neutral", "negative"):
+        tp = matrix[label, label]
+        fp = sum(n for (gold, pred), n in matrix.items() if pred == label and gold != label)
+        fn = sum(n for (gold, pred), n in matrix.items() if gold == label and pred != label)
+        precision = tp / (tp + fp) if tp + fp else 0.0
+        recall = tp / (tp + fn) if tp + fn else 0.0
+        f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+        per_class_metrics[label] = {"precision": precision, "recall": recall, "f1": f1, "support": tp + fn}
     return {"dataset": "Financial PhraseBank AllAgree", "seed": 42, "examples": len(sample),
-            "accuracy": correct / len(sample), "confusion": {f"{a} -> {b}": n for (a, b), n in matrix.items()},
+            "accuracy": correct / len(sample), "macro_f1": sum(m["f1"] for m in per_class_metrics.values()) / 3,
+            "per_class": per_class_metrics, "confusion": {f"{a} -> {b}": n for (a, b), n in matrix.items()},
             "limitation": "FinBERT was trained on PhraseBank; overlap may inflate results."}
 
 

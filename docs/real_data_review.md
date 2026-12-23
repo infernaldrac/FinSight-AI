@@ -14,4 +14,8 @@ The [Microsoft reference questions](microsoft_reference_questions.json) use figu
 
 Run `python -m scripts.fetch_finbert`, set `FINBERT_MODEL` to `data/models/finbert`, then run `python -m scripts.evaluate_finbert`. The script uses human-labeled Financial PhraseBank sentences. FinBERT was trained on PhraseBank, so this is a smoke check with possible training overlap. It is not an independent accuracy estimate. See the [FinBERT model card](https://huggingface.co/ProsusAI/finbert) and [PhraseBank dataset](https://huggingface.co/datasets/takala/financial_phrasebank) for attribution and terms.
 
+The seed-42 balanced sample of 60 AllAgree sentences produced 60 correct predictions, accuracy 1.000 and macro F1 1.000. Each class had 20 correct predictions and no errors. These results do not establish performance on unseen earnings calls.
+
+The Microsoft reference retrieval check found 2 of 6 expected values in the top five passages. It checks numeric text presence only and does not verify the period or answer correctness.
+
 Table extraction preserves row text and year headings where recognizable. Complex tables, source entailment, and generated answers still require review against the original filings.
